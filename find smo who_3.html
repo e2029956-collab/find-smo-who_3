@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Someone Who - B2 Activity</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .progress-bar {
+            background: #f1f2f6;
+            height: 8px;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #00d2d3, #54a0ff);
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .task-item.completed {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            transform: scale(0.98);
+        }
+
+        .task-number {
+            background: #6c5ce7;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .task-item.completed .task-number {
+            background: #00b894;
+        }
+
+        .task-text {
+            font-size: 14px;
+            line-height: 1.4;
+            margin: 10px 0;
+            color: #2d3436;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 8px;
+            transition: border-color 0.3s ease;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #6c5ce7;
+        }
+
+        .task-item.completed .name-input {
+            background: #f8fff9;
+            border-color: #00b894;
+        }
+
+        .stats {
+            background: #2d3436;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00d2d3;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .discussion-section {
+            background: #f1f2f6;
+            padding: 20px;
+            margin-top: 10px;
+        }
+
+        .discussion-title {
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        .discussion-questions {
+            font-size: 14px;
+            color: #636e72;
+            line-height: 1.6;
+        }
+
+        .discussion-questions ul {
+            margin-left: 15px;
+            margin-top: 10px;
+        }
+
+        .discussion-questions li {
+            margin-bottom: 8px;
+        }
+
+        .reset-btn {
+            background: #e17055;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: background 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #d63031;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+                min-height: 100vh;
+            }
+            
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Find Someone Who...</h1>
+            <p>Based on YOUR class profiles! Walk around and find classmates who match each description.</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="completedCount">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalCount">30</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="progressPercent">0%</div>
+                <div class="stat-label">Progress</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="task-item">
+                <span class="task-number">1</span>
+                <div class="task-text">...listens to "perky music" while studying.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">2</span>
+                <div class="task-text">...has read "A Young Doctor's Notebook" or other medical literature.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">3</span>
+                <div class="task-text">...has broken their arm or another bone.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">4</span>
+                <div class="task-text">...comes from Rybinsk, Saratov, or Sevastopol (not St. Petersburg).</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">5</span>
+                <div class="task-text">...is learning Korean and loves Korean culture.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">6</span>
+                <div class="task-text">...is a left-handed person.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">7</span>
+                <div class="task-text">...listens to lo-fi music while studying.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">8</span>
+                <div class="task-text">...lives in a small suburb like Sertolovo or Kuzmolovo.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">9</span>
+                <div class="task-text">...has read "Fighting Club" as their favorite book.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">10</span>
+                <div class="task-text">...wants to learn Italian to live there with their loved person.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">11</span>
+                <div class="task-text">...can often go to rave concerts.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">12</span>
+                <div class="task-text">...listens to metallic music while studying.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">13</span>
+                <div class="task-text">...wants to learn Finnish because of its pronunciation and amazing sound.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">14</span>
+                <div class="task-text">...always chooses different styles of clothes.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">15</span>
+                <div class="task-text">...used to be a rapper.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">16</span>
+                <div class="task-text">...has read "Norwegian Wood" by Haruki Murakami.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">17</span>
+                <div class="task-text">...wants to learn French as their dream language.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">18</span>
+                <div class="task-text">...prefers complete silence when studying (no music at all).</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">19</span>
+                <div class="task-text">...has read "Jane Eyre" by Charlotte Brontë.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">20</span>
+                <div class="task-text">...can play drums as a musical instrument.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">21</span>
+                <div class="task-text">...dreams of becoming an actress.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">22</span>
+                <div class="task-text">...wants to be a translator at celebrity concerts.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">23</span>
+                <div class="task-text">...has read "War and Peace" by Leo Tolstoy.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">24</span>
+                <div class="task-text">...listens to Adel when studying.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">25</span>
+                <div class="task-text">...drinks juice (not water, coffee, or tea) when studying.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">26</span>
+                <div class="task-text">...chose linguistics accidentally (not on purpose).</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">27</span>
+                <div class="task-text">...says they don't have any secrets.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">28</span>
+                <div class="task-text">...wants to learn languages because of their difficulties.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">29</span>
+                <div class="task-text">...is most productive in the afternoon (not morning or evening).</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <div class="task-item">
+                <span class="task-number">30</span>
+                <div class="task-text">...wants to do research and publishing in their future plans.</div>
+                <input type="text" class="name-input" placeholder="Student's name">
+            </div>
+
+            <button class="reset-btn" onclick="resetAll()">Reset All Answers</button>
+        </div>
+
+        <div class="discussion-section">
+            <div class="discussion-title">Discussion Questions:</div>
+            <div class="discussion-questions">
+                <strong>In pairs, discuss:</strong>
+                <ul>
+                    <li>Which fact surprised you the most about your classmates?</li>
+                    <li>How many people share the same hobbies or interests?</li>
+                    <li>What's the most unusual dream language someone wants to learn?</li>
+                    <li>Who has the most diverse background in your class?</li>
+                </ul>
+                
+                <strong>Advanced Language Practice (B2):</strong><br>
+                "I had no idea that you...", "It's fascinating that you used to...", "I never would have guessed that...", "What a coincidence that we both..."<br><br>
+
+                <strong>Follow-up conversation starters:</strong><br>
+                "What got you into that hobby?", "How did that experience change you?", "What's your favorite memory related to that?", "Would you recommend it to others?"
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get all input fields and task items
+        const inputs = document.querySelectorAll('.name-input');
+        const taskItems = document.querySelectorAll('.task-item');
+        const progressFill = document.getElementById('progressFill');
+        const completedCount = document.getElementById('completedCount');
+        const progressPercent = document.getElementById('progressPercent');
+        const totalTasks = inputs.length;
+
+        // Add event listeners to all inputs
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', function() {
+                const taskItem = taskItems[index];
+                
+                if (input.value.trim() !== '') {
+                    taskItem.classList.add('completed');
+                } else {
+                    taskItem.classList.remove('completed');
+                }
+                
+                updateProgress();
+            });
+
+            // Load saved data
+            const savedValue = localStorage.getItem(`linguistics_extended_task_${index}`);
+            if (savedValue) {
+                input.value = savedValue;
+                taskItems[index].classList.add('completed');
+            }
+
+            // Save data on input
+            input.addEventListener('input', function() {
+                localStorage.setItem(`linguistics_extended_task_${index}`, input.value);
+            });
+        });
+
+        function updateProgress() {
+            const completed = document.querySelectorAll('.task-item.completed').length;
+            const percentage = Math.round((completed / totalTasks) * 100);
+            
+            progressFill.style.width = percentage + '%';
+            completedCount.textContent = completed;
+            progressPercent.textContent = percentage + '%';
+            
+            // Celebrate major milestones
+            if (percentage === 50) {
+                setTimeout(() => {
+                    alert('🎯 Halfway there! Отлично! You\'re doing great!');
+                }, 500);
+            } else if (percentage === 100) {
+                setTimeout(() => {
+                    alert('🎉🎊 ПОЗДРАВЛЯЮ! Вы нашли всех! Perfect score! You know your classmates really well now!');
+                }, 500);
+            }
+        }
+
+        function resetAll() {
+            if (confirm('Are you sure you want to reset all answers? Вы уверены?')) {
+                inputs.forEach((input, index) => {
+                    input.value = '';
+                    taskItems[index].classList.remove('completed');
+                    localStorage.removeItem(`linguistics_extended_task_${index}`);
+                });
+                updateProgress();
+            }
+        }
+
+        // Initialize progress on page load
+        updateProgress();
+
+        // Add celebration animation for completed tasks
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', function() {
+                if (input.value.trim() !== '' && !taskItems[index].classList.contains('completed')) {
+                    // Small celebration effect
+                    taskItems[index].style.transform = 'scale(1.05)';
+                    taskItems[index].style.boxShadow = '0 5px 15px rgba(0,184,148,0.3)';
+                    setTimeout(() => {
+                        taskItems[index].style.transform = '';
+                        taskItems[index].style.boxShadow = '';
+                    }, 300);
+                }
+            });
+        });
+
+        // Add completion sound effect (if you want)
+        function playCompletionSound() {
+            // Create a simple beep sound using Web Audio API
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+    </script>
+</body>
+</html>
